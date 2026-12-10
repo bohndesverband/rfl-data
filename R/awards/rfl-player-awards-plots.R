@@ -101,7 +101,7 @@ plot_default_bar <- list(
 if(current_week == 14) {
   # data ----
   ## base data ----
-  rfl_awards <- readr::read_csv("https://raw.githubusercontent.com/bohndesverband/rfl-data/refs/heads/main/data/awards/rfl-player-awards.csv", col_types = "icccccddicc") %>%
+  rfl_awards <- readr::read_csv("https://github.com/bohndesverband/rfl-data/releases/download/awards_data/rfl-player-awards.csv", col_types = "icccccddicc") %>%
     # create pctl in different categories
     # all award candidates
     dplyr::mutate(
@@ -223,7 +223,13 @@ if(current_week == 14) {
   piggyback::pb_upload(paste0("rfl_player-awards_plot-", current_season, ".jpg"), "bohndesverband/rfl-data", "awards_data", overwrite = TRUE)
 
   ## best players ----
-  best_players <- readr::read_csv(paste0("https://github.com/bohndesverband/rfl-data/releases/download/war_data/rfl_war_", current_season, ".csv"), col_types = "icccdd") %>%
+  best_players <- readr::read_csv(paste0("https://github.com/bohndesverband/rfl-data/releases/download/war_data/rfl_war_", current_season, ".csv"), col_types = "iiccddii") %>%
+    dplyr::filter(week == max(week)) %>%
+    dplyr::left_join(
+      nflreadr::load_ff_playerids() %>%
+        dplyr::select(mfl_id, display_name = name),
+      by = c("player_id" = "mfl_id")
+    ) %>%
     dplyr::group_by(pos) %>%
     dplyr::arrange(dplyr::desc(war)) %>%
     dplyr::slice(1:3) %>%
@@ -231,7 +237,7 @@ if(current_week == 14) {
       rank = dplyr::row_number(),
       # normalize war to 0.5 - 1
       col_height = scales::rescale(war, c(0.5, 1)),
-      display_name = nflreadr::clean_player_names(player_name)
+      display_name = nflreadr::clean_player_names(display_name)
     ) %>%
     dplyr::ungroup() %>%
     dplyr::left_join(

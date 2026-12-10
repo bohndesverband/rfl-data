@@ -5,24 +5,24 @@ library(piggyback)
 
 cli::cli_alert_info("Create Data")
 
-current_season = nflreadr::get_current_season()
+current_season <- nflreadr::get_current_season()
 current_week <- nflreadr::get_current_week()
 
 if(current_week == 14) {
   # base data ----
-  ## fantasy ----
-  fantasyPoints <- readr::read_csv(paste0("https://github.com/bohndesverband/rfl-data/releases/download/playerscores_data/rfl_playerscores_", current_season, ".csv"), col_types = "ddccccd") %>%
-    dplyr::mutate(
-      points = as.numeric(points),
-      week = as.integer(week)
-    )
-
   ## WAR ----
-  franchiseWARPlayerRaw <- readr::read_csv(paste0("https://github.com/bohndesverband/rfl-data/releases/download/war_data/rfl_war_", current_season, ".csv"), col_types = "icccdd") %>%
+  franchiseWARPlayerRaw <- readr::read_csv(paste0("https://github.com/bohndesverband/rfl-data/releases/download/war_data/rfl_war_", current_season, ".csv"), col_types = "iiccddii") %>%
+    dplyr::group_by(season, player_id, pos) %>%
+    dplyr::summarise(
+      war = round(last(war), 2),
+      points = last(points),
+      .groups = "drop"
+    ) %>%
     dplyr::left_join(
-      readr::read_csv(paste0("https://github.com/bohndesverband/rfl-data/releases/download/war_data/rfl_war_", current_season - 1, ".csv"), col_types = "icccdd") %>%
-        dplyr::select(player_id, war) %>%
-        dplyr::rename(war_last_season = war),
+      readr::read_csv(paste0("https://github.com/bohndesverband/rfl-data/releases/download/war_data/rfl_war_", current_season - 1, ".csv"), col_types = "iiccddii") %>%
+        dplyr::group_by(player_id) %>%
+        dplyr::summarise(war = round(last(war), 2), .groups = "drop") %>%
+        dplyr::select(player_id, war_last_season = war),
       by = "player_id"
     )
 
@@ -57,7 +57,7 @@ if(current_week == 14) {
   player_awards <- franchiseWARPlayer %>%
     dplyr::select(mfl_id, pos, points, war, war_last_season) %>%
     dplyr::distinct() %>%
-    dplyr::group_by(mfl_id, pos, points, war, war_last_season) %>%
+    #dplyr::group_by(mfl_id, pos, points, war, war_last_season) %>%
     dplyr::left_join(nflreadr::load_ff_playerids() %>% dplyr::select(mfl_id, gsis_id), by = "mfl_id") %>%
     dplyr::filter(!is.na(war)) %>%
     dplyr::group_by(pos) %>%
