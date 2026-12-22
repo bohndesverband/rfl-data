@@ -18,7 +18,7 @@ players <- players <- jsonlite::read_json(paste0("https://www45.myfantasyleague.
 starter <- jsonlite::read_json(paste0("https://www45.myfantasyleague.com/", current_season, "/export?TYPE=weeklyResults&L=63018&APIKEY=&W=YTD&JSON=1"))$allWeeklyResults$weeklyResults %>%
   dplyr::tibble() %>%
   tidyr::unnest_wider(1) %>%
-  dplyr::filter(as.numeric(week) <= 13) %>%
+  #dplyr::filter(as.numeric(week) <= 13) %>%
   dplyr::select(-franchise) %>%
   tidyr::unnest(matchup) %>%
   tidyr::unnest_wider(matchup) %>%

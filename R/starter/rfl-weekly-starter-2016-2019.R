@@ -13,7 +13,7 @@ for (year in 2016:2019) {
 
   playerList[[length(playerList) + 1]] <- player
 
-  for (week in 1:12) {
+  for (week in 1:16) {
     # scrape data
     jsonData <- jsonlite::fromJSON(paste("https://www45.myfantasyleague.com/", year, "/export?TYPE=weeklyResults&L=63018&APIKEY=&W=", week, "&JSON=1", sep = ""))
     results <- jsonData$weeklyResults$franchise %>% # ToDo: player Info hinzuf?gen
